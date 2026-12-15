@@ -1,0 +1,18 @@
+[
+  {
+    "id": "i01",
+    "title": "Pull request summarizer for solo developers",
+    "description": "A GitHub app that writes a plain-English summary and risk notes on every pull request.",
+    "target_users": "Solo developers and tiny teams on GitHub",
+    "problem": "Reviewing your own diffs is slow and error prone",
+    "label": "borderline"
+  },
+  {
+    "id": "i02",
+    "title": "Social network for cats",
+    "description": "A mobile app where cat owners make profiles for their cats and follow other cats. Paid tier.",
+    "target_users": "Cat owners",
+    "problem": "No dedicated place for cat photos",
+    "label": "bad"
+  }
+]

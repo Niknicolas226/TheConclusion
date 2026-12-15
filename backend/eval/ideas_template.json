@@ -1,0 +1,13 @@
+[
+    {
+        "id": "d01",
+        "title": "REPLACE: a developer-tool idea that really existed",
+        "description": "REPLACE: 1-3 sentences describing the idea as it was first pitched, before it succeeded or failed.",
+        "target_users": "REPLACE",
+        "problem": "REPLACE",
+        "project_type": "library",
+        "label": "good",
+        "label_evidence": "REPLACE: link to the repository and the star history or download numbers that justify the label",
+        "label_date": "REPLACE: when you looked, for example 2026-10"
+    }
+]
