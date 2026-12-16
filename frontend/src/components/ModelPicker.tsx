@@ -1,19 +1,25 @@
 import type { Models } from "../lib/api";
 
 export const PROVIDERS = ["openai", "anthropic", "gemini", "groq", "openrouter", "mistral", "deepseek", "together"];
-const ROLES = ["supporter", "opposer", "judge"] as const; // required; neutral, voters, tester default sensibly
+const ROLES = ["supporter", "opposer", "judge"] as const;
 const HINT: Record<string, string> = {
-  supporter: "argues for the idea", opposer: "argues against it", judge: "scores the criteria - use your strongest model",
+  supporter: "argues for the idea",
+  opposer: "argues against it",
+  judge: "scores criteria (use strongest model)",
 };
 
 export type Picker = {
   roles: Record<string, { provider: string; model: string }>;
-  voterMode: "judge" | "each"; // "each" = one vote per provider you entered a key for
+  voterMode: "judge" | "each";
   keys: Record<string, string>;
 };
 
 export const emptyPicker = (): Picker => ({
-  roles: { supporter: { provider: "openai", model: "" }, opposer: { provider: "anthropic", model: "" }, judge: { provider: "gemini", model: "" } },
+  roles: {
+    supporter: { provider: "openai", model: "" },
+    opposer: { provider: "anthropic", model: "" },
+    judge: { provider: "gemini", model: "" },
+  },
   voterMode: "each",
   keys: {},
 });
@@ -34,37 +40,62 @@ export function ModelPicker({ value, onChange }: { value: Picker; onChange: (p: 
   const used = [...new Set(ROLES.map((r) => value.roles[r].provider))];
   const setRole = (role: string, field: "provider" | "model", v: string) =>
     onChange({ ...value, roles: { ...value.roles, [role]: { ...value.roles[role], [field]: v } } });
+
   return (
-    <fieldset style={{ display: "grid", gap: 8 }}>
-      <legend>Use my own models (optional)</legend>
-      <small>
-        Your keys are sent over HTTPS, kept in server memory for this one debate, and never stored or logged.
-        Paid models cost real money: a debate is roughly 20 requests. Model ids change often, so type the current one.
-      </small>
+    <div className="card-subtle" style={{ display: "grid", gap: 12 }}>
+      <div>
+        <div style={{ fontWeight: 600, fontSize: 13 }}>Custom Models & BYOK Keys</div>
+        <small style={{ color: "var(--text-muted)", fontSize: 12 }}>
+          Keys stay in server memory for this single debate (never persisted or logged).
+        </small>
+      </div>
       {ROLES.map((role) => (
-        <div key={role} style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-          <b style={{ width: 90 }}>{role}</b>
-          <select value={value.roles[role].provider} onChange={(e) => setRole(role, "provider", e.target.value)}>
-            {PROVIDERS.map((p) => <option key={p}>{p}</option>)}
+        <div key={role} style={{ display: "grid", gridTemplateColumns: "92px 130px 1fr", gap: 8, alignItems: "center" }}>
+          <span style={{ fontSize: 13, fontWeight: 600, textTransform: "capitalize", color: "#ddd6fe" }}>{role}</span>
+          <select
+            className="select"
+            value={value.roles[role].provider}
+            onChange={(e) => setRole(role, "provider", e.target.value)}
+          >
+            {PROVIDERS.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
           </select>
-          <input placeholder="model id" value={value.roles[role].model} onChange={(e) => setRole(role, "model", e.target.value)} />
-          <small>{HINT[role]}</small>
+          <input
+            className="input"
+            placeholder={`model id (${HINT[role]})`}
+            value={value.roles[role].model}
+            onChange={(e) => setRole(role, "model", e.target.value)}
+          />
         </div>
       ))}
-      {used.map((prov) => (
-        <input
-          key={prov} type="password" autoComplete="off" placeholder={`${prov} API key`}
-          value={value.keys[prov] ?? ""} onChange={(e) => onChange({ ...value, keys: { ...value.keys, [prov]: e.target.value } })}
-        />
-      ))}
-      <label>
-        Voters:{" "}
-        <select value={value.voterMode} onChange={(e) => onChange({ ...value, voterMode: e.target.value as Picker["voterMode"] })}>
-          <option value="each">one vote per provider above (independent)</option>
-          <option value="judge">three votes from the judge's model</option>
+      <div className="grid-2">
+        {used.map((prov) => (
+          <input
+            key={prov}
+            className="input"
+            type="password"
+            autoComplete="off"
+            placeholder={`${prov} API key`}
+            value={value.keys[prov] ?? ""}
+            onChange={(e) => onChange({ ...value, keys: { ...value.keys, [prov]: e.target.value } })}
+          />
+        ))}
+      </div>
+      <div className="field">
+        <label className="field-label">Voter mode</label>
+        <select
+          className="select"
+          value={value.voterMode}
+          onChange={(e) => onChange({ ...value, voterMode: e.target.value as Picker["voterMode"] })}
+        >
+          <option value="each">One vote per provider above (independent)</option>
+          <option value="judge">Three votes from the judge's model</option>
         </select>
-      </label>
-      {used.length === 1 && <small style={{ color: "#b54708" }}>All roles use one provider, so agreement is weaker evidence.</small>}
-    </fieldset>
+      </div>
+      {used.length === 1 && (
+        <small style={{ color: "var(--amber)" }}>All roles use one provider, so agreement is weaker evidence.</small>
+      )}
+    </div>
   );
 }
